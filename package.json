@@ -1,0 +1,27 @@
+{
+  "name": "midnight-fit-challenge",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "workspaces": [
+    "contract",
+    "api",
+    "cli",
+    "ui"
+  ],
+  "engines": {
+    "node": ">=22.12"
+  },
+  "scripts": {
+    "compact": "npm run compact -w @fit-challenge/contract",
+    "test": "npm test -w @fit-challenge/api -w @fit-challenge/ui && npm test -w @fit-challenge/contract --if-present",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "dev": "npm run dev -w @fit-challenge/ui",
+    "build": "npm run build -w @fit-challenge/ui",
+    "deploy": "npm run deploy -w @fit-challenge/cli --",
+    "fit": "npm run fit -w @fit-challenge/cli --",
+    "attester": "npm run attester -w @fit-challenge/cli",
+    "proof-server": "docker run -d --name proof-server -p 127.0.0.1:6300:6300 midnightntwrk/proof-server:9.0.2",
+    "test:contract": "npm test -w @fit-challenge/contract"
+  }
+}

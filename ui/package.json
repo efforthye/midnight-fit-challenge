@@ -1,0 +1,38 @@
+{
+  "name": "@fit-challenge/ui",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "predev": "node scripts/copy-assets.mjs",
+    "dev": "vite",
+    "prebuild": "node scripts/copy-assets.mjs",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@fit-challenge/api": "*",
+    "@fit-challenge/contract": "*",
+    "@mediapipe/tasks-vision": "1.5.0",
+    "@midnightntwrk/dapp-connector-api": "4.1.0",
+    "@midnightntwrk/midnight-js-contracts": "6.0.0",
+    "@midnightntwrk/midnight-js-dapp-connector-proof-provider": "6.0.0",
+    "@midnightntwrk/midnight-js-fetch-zk-config-provider": "6.0.0",
+    "@midnightntwrk/midnight-js-indexer-public-data-provider": "6.0.0",
+    "@midnightntwrk/midnight-js-level-private-state-provider": "6.0.0",
+    "@midnightntwrk/midnight-js-protocol": "6.0.0",
+    "@midnightntwrk/midnight-js-types": "6.0.0",
+    "@midnightntwrk/midnight-js-utils": "6.0.0",
+    "@midnightntwrk/wallet-sdk-address-format": "4.0.1",
+    "buffer": "6.0.3",
+    "events": "3.3.0"
+  },
+  "devDependencies": {
+    "typescript": "5.9.3",
+    "vite": "7.3.8",
+    "vite-plugin-wasm": "3.5.0",
+    "vitest": "3.2.7"
+  }
+}

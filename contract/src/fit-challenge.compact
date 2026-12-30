@@ -1,0 +1,186 @@
+// Midnight Fit Challenge
+//
+// One deployment is one challenge. Participants stake the same amount of
+// NIGHT before the start time. Each day an attester (the admin key) records
+// the people who reached the daily rep target. After the last day anyone can
+// finalize: the admin receives a 1% fee and every participant claims
+//
+//   refund = stake * doneDays / days
+//   bonus  = forfeited / winners        when at least one person did every day
+//            forfeited / participants   when nobody did
+//   payout = (refund + bonus) * 99%
+//
+//   forfeited = stake * (participants * days - totalDoneDays) / days
+//
+// If fewer than two people joined by the start time the challenge is
+// cancelled and each participant takes the full stake back.
+//
+// Compact has no division operator, so the caller passes each quotient and
+// the circuit checks it with multiplication (q * d <= n < (q + 1) * d).
+// Rounding leaves a few STAR in the contract.
+//
+// Identity is a hash of a secret that never leaves the user's device.
+// Payouts always go to the address registered at join time.
+
+pragma language_version 0.29;
+
+import CompactStandardLibrary;
+
+export enum Phase { open, settled, canceled }
+
+// configuration, fixed at deployment
+export sealed ledger adminKey: Bytes<32>;
+export sealed ledger adminAddress: UserAddress;
+export sealed ledger startTime: Uint<64>;
+export sealed ledger days: Uint<16>;
+export sealed ledger dailyReps: Uint<32>;
+export sealed ledger stake: Uint<64>;
+export sealed ledger capacity: Uint<16>;
+
+// state
+export ledger phase: Phase;
+export ledger participants: Counter;
+export ledger payTo: Map<Bytes<32>, UserAddress>;
+export ledger doneDays: Map<Bytes<32>, Uint<16>>;
+export ledger nextDay: Map<Bytes<32>, Uint<16>>;
+export ledger totalDone: Counter;
+export ledger winners: Counter;
+export ledger forfeited: Uint<64>;
+export ledger claimed: Set<Bytes<32>>;
+
+export pure circuit participantKey(secret: Bytes<32>): Bytes<32> {
+  return persistentHash<Vector<2, Bytes<32>>>([pad(32, "fit-challenge:participant:"), secret]);
+}
+
+export pure circuit attesterKey(secret: Bytes<32>): Bytes<32> {
+  return persistentHash<Vector<2, Bytes<32>>>([pad(32, "fit-challenge:admin:"), secret]);
+}
+
+circuit dayStart(day: Uint<16>): Uint<64> {
+  return (startTime + day * 86400) as Uint<64>;
+}
+
+circuit assertFloor(q: Uint<64>, n: Uint<128>, d: Uint<128>): [] {
+  assert(d > 0, "division by zero");
+  assert(q * d <= n, "quotient too large");
+  assert(n < (q + 1) * d, "quotient too small");
+}
+
+constructor(start: Uint<64>, numDays: Uint<16>, repsPerDay: Uint<32>, stakeStar: Uint<64>, maxPeople: Uint<16>, feeTo: UserAddress, adminSecret: Bytes<32>) {
+  assert(numDays > 0, "days must be positive");
+  assert(repsPerDay > 0, "reps must be positive");
+  assert(stakeStar > 0, "stake must be positive");
+  assert(maxPeople >= 2, "need at least two people");
+  adminKey = disclose(attesterKey(adminSecret));
+  adminAddress = disclose(feeTo);
+  startTime = disclose(start);
+  days = disclose(numDays);
+  dailyReps = disclose(repsPerDay);
+  stake = disclose(stakeStar);
+  capacity = disclose(maxPeople);
+  phase = Phase.open;
+}
+
+// Join before the start time with exactly one stake.
+export circuit join(address: UserAddress, secret: Bytes<32>): [] {
+  assert(phase == Phase.open, "challenge closed");
+  assert(blockTimeLt(startTime), "matching has ended");
+  assert(participants.lessThan(capacity), "challenge is full");
+  const id = disclose(participantKey(secret));
+  assert(!payTo.member(id), "already joined");
+
+  receiveUnshielded(nativeToken(), stake as Uint<128>);
+
+  payTo.insert(id, disclose(address));
+  doneDays.insert(id, 0);
+  nextDay.insert(id, 0);
+  participants.increment(1);
+}
+
+// Attester records that a participant reached the target on a given day.
+// Allowed during that day and for one hour after it ends, once per day.
+export circuit markDay(who: Bytes<32>, day: Uint<16>, secret: Bytes<32>): [] {
+  assert(disclose(attesterKey(secret)) == adminKey, "only the attester");
+  assert(phase == Phase.open, "challenge closed");
+  assert(!participants.lessThan(2), "challenge did not start");
+  const w = disclose(who);
+  const d = disclose(day);
+  assert(d < days, "day out of range");
+  assert(payTo.member(w), "not a participant");
+  assert(d >= nextDay.lookup(w), "day already recorded");
+  assert(blockTimeGte(dayStart(d)), "day has not started");
+  assert(blockTimeLt((dayStart(d) + 90000) as Uint<64>), "day is closed");
+
+  nextDay.insert(w, (d + 1) as Uint<16>);
+  const done = (doneDays.lookup(w) + 1) as Uint<16>;
+  doneDays.insert(w, done);
+  totalDone.increment(1);
+  if (done == days) {
+    winners.increment(1);
+  }
+}
+
+// Anyone can finalize one hour after the last day ends.
+// forfeitedQ = floor(stake * missedDays / days), feeQ = floor(pot / 100)
+export circuit finalize(forfeitedQ: Uint<64>, feeQ: Uint<64>): [] {
+  assert(phase == Phase.open, "challenge closed");
+  assert(!participants.lessThan(2), "challenge did not start");
+  assert(blockTimeGte((dayStart(days) + 3600) as Uint<64>), "challenge has not ended");
+
+  const n = participants.read();
+  const missed = (n * days - totalDone.read()) as Uint<64>;
+  const f = disclose(forfeitedQ);
+  const fee = disclose(feeQ);
+  assertFloor(f, (stake * missed) as Uint<128>, days as Uint<128>);
+  assertFloor(fee, (stake * n) as Uint<128>, 100);
+
+  forfeited = f;
+  phase = Phase.settled;
+  if (fee > 0) {
+    sendUnshielded(nativeToken(), fee as Uint<128>, right<ContractAddress, UserAddress>(adminAddress));
+  }
+}
+
+// Each participant claims once after finalize.
+export circuit claim(secret: Bytes<32>, refundQ: Uint<64>, bonusQ: Uint<64>, payoutQ: Uint<64>): [] {
+  assert(phase == Phase.settled, "not settled");
+  const id = disclose(participantKey(secret));
+  assert(payTo.member(id), "not a participant");
+  assert(!claimed.member(id), "already claimed");
+  claimed.insert(id);
+
+  const done = doneDays.lookup(id);
+  const r = disclose(refundQ);
+  const b = disclose(bonusQ);
+  const p = disclose(payoutQ);
+  assertFloor(r, (stake * done) as Uint<128>, days as Uint<128>);
+
+  const w = winners.read();
+  if (w > 0) {
+    if (done == days) {
+      assertFloor(b, forfeited as Uint<128>, w as Uint<128>);
+    } else {
+      assert(b == 0, "bonus is only for winners");
+    }
+  } else {
+    assertFloor(b, forfeited as Uint<128>, participants.read() as Uint<128>);
+  }
+  assertFloor(p, ((r + b) * 9900) as Uint<128>, 10000);
+
+  if (p > 0) {
+    sendUnshielded(nativeToken(), p as Uint<128>, right<ContractAddress, UserAddress>(payTo.lookup(id)));
+  }
+}
+
+// If fewer than two people joined by the start time, take the stake back.
+export circuit refund(secret: Bytes<32>): [] {
+  assert(phase != Phase.settled, "already settled");
+  assert(blockTimeGte(startTime), "matching is still open");
+  assert(participants.lessThan(2), "challenge started");
+  const id = disclose(participantKey(secret));
+  assert(payTo.member(id), "not a participant");
+  assert(!claimed.member(id), "already refunded");
+  claimed.insert(id);
+  phase = Phase.canceled;
+  sendUnshielded(nativeToken(), stake as Uint<128>, right<ContractAddress, UserAddress>(payTo.lookup(id)));
+}

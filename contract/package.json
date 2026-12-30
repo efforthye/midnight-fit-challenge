@@ -1,0 +1,19 @@
+{
+  "name": "@fit-challenge/contract",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "compact": "compact compile +0.37.0 src/fit-challenge.compact src/managed/fit-challenge",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@midnight-ntwrk/compact-runtime": "0.22.0"
+  },
+  "devDependencies": {
+    "vitest": "3.2.7"
+  }
+}

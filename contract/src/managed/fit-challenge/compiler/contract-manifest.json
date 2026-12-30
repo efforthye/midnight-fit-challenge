@@ -1,0 +1,139 @@
+{
+  "manifest-version": "1",
+  "compiler-version": "0.37.0",
+  "compiler-commit": "60d8bf03033698ffcad47d905f861fcfae639859",
+  "language-version": "0.29.0",
+  "runtime-version": "0.22.0",
+  "compiler": {
+    "type": "directory",
+    "contract-info.json": {
+      "type": "file",
+      "size": 7822,
+      "hash": "1f3b57988bd2bd602481739f6aa784a025c4070d1713e42071c8ad18962d05f4"
+    }
+  },
+  "contract": {
+    "type": "directory",
+    "index.d.ts": {
+      "type": "file",
+      "size": 5492,
+      "hash": "e889f055421b23177372e13de636811cc1f9ab647a4e75fb5e0722885ca2645e"
+    },
+    "index.js": {
+      "type": "file",
+      "size": 258553,
+      "hash": "35a3704a39733464c6bb4717b85bf52a39dec46ec481ccf43462041134f18a46"
+    },
+    "index.js.map": {
+      "type": "file",
+      "size": 7204,
+      "hash": "748cc42d415fb8630c153fb264c21fda585d76f098d46cd74dcd0f5c4eae3be5"
+    }
+  },
+  "zkir": {
+    "type": "directory",
+    "claim.bzkir": {
+      "type": "file",
+      "size": 4313,
+      "hash": "a37ee2ba86cbd86f6feca74fd806d97f6348cf6e9dd57be3fbf79ed224d3c9c5"
+    },
+    "claim.zkir": {
+      "type": "file",
+      "size": 13741,
+      "hash": "b8376081409401d7d6d3db0b310851890b6828e2fb9174a6795e56769a8c649e"
+    },
+    "finalize.bzkir": {
+      "type": "file",
+      "size": 3445,
+      "hash": "5e53aca90ed181c28b19198f2f769190833fe38d14dd1df1459b9aaf96cfae17"
+    },
+    "finalize.zkir": {
+      "type": "file",
+      "size": 10970,
+      "hash": "1035704c0a63c0fe12661fb70e5e9fb96fd750127a607e08d46a1346b0d231df"
+    },
+    "join.bzkir": {
+      "type": "file",
+      "size": 2246,
+      "hash": "93d4a1dc1d7a07cd5a88f68331db6f66bc9ae580a717c0572bdc1a25476ef182"
+    },
+    "join.zkir": {
+      "type": "file",
+      "size": 6937,
+      "hash": "1fb9ccc680829133db3a0c7c12748dba627f2acb3c0aabc26f690045fca0e75e"
+    },
+    "markDay.bzkir": {
+      "type": "file",
+      "size": 2873,
+      "hash": "162e9cf4209728243c3316c04cabcbf1ff7dd74ee598b60f522423bb54f90b6a"
+    },
+    "markDay.zkir": {
+      "type": "file",
+      "size": 9683,
+      "hash": "5253a67281b29759f7bfd6384df4b8d540b9416d7be6c99f8f182e63a2287308"
+    },
+    "refund.bzkir": {
+      "type": "file",
+      "size": 2638,
+      "hash": "ded1f83ead0e81f579846e8d3ba1f6d3b8c5e24b7bfa6b5a8e90c67e3bdc9eed"
+    },
+    "refund.zkir": {
+      "type": "file",
+      "size": 8091,
+      "hash": "de54003d61acd481c2f7c77419cd5b18813feddcaea1a673fb6048b48344f178"
+    }
+  },
+  "keys": {
+    "type": "directory",
+    "claim.prover": {
+      "type": "file",
+      "size": 11280873,
+      "hash": "899f92a9d59d65c6b9b795b17fa95ad4c663e5e1dce8fa7880610212f980f769"
+    },
+    "claim.verifier": {
+      "type": "file",
+      "size": 2121,
+      "hash": "380d5e60d07ceb3294abcfe4d027fa4ea445e1bbbdb8531834dd91e34951add5"
+    },
+    "finalize.prover": {
+      "type": "file",
+      "size": 890949,
+      "hash": "1a88d769be2badf7781a11a80717b7560ec57fa1b43a1ac58cd2f11d17ada18b"
+    },
+    "finalize.verifier": {
+      "type": "file",
+      "size": 1353,
+      "hash": "375e02e2768e6bd6568cef8b4a8f9c8e8735dd50b8014ea1c1907f361c1090e1"
+    },
+    "join.prover": {
+      "type": "file",
+      "size": 11278806,
+      "hash": "e0b97a9505d23dbb664c0d57e12463b717dc6a1c0c9d4952a550c022374887f3"
+    },
+    "join.verifier": {
+      "type": "file",
+      "size": 2121,
+      "hash": "8da34eeb2dc303fafd04f06281d8587d07fc9947b9ffdf10ae51970d9d20a9d6"
+    },
+    "markDay.prover": {
+      "type": "file",
+      "size": 11279433,
+      "hash": "c6da8e37011b731aafd9b0ce6bb121975ba31b7c9f8c092a0552d59dbdc723a1"
+    },
+    "markDay.verifier": {
+      "type": "file",
+      "size": 2121,
+      "hash": "f590ec1450e83f1a2621f7f243a5dc6949a4c4279a1dfb7fa3334a6e119d8540"
+    },
+    "refund.prover": {
+      "type": "file",
+      "size": 11279198,
+      "hash": "d86f18eb38fe2b15ef2fd895f065644c8aa26c76b227fb9cfa3aaddefec22b4d"
+    },
+    "refund.verifier": {
+      "type": "file",
+      "size": 2121,
+      "hash": "4aaa3ba4fc7b49dd9b41dab95115878715343db10bb8583b7f391591cb58997d"
+    }
+  }
+}
